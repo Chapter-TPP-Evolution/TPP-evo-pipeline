@@ -1,1 +1,351 @@
-# TPP_evo_pipeline
+# TPP Evolution Pipeline
+
+> An integrative bioinformatics workflow for evolutionary reconstruction of the thiamine biosynthesis pathway
+
+**Authors:** Henrique M. Dias (South Dakota State University), and collaborators  
+**Universities:** University of São Paulo (USP) and South Dakota State University (SDSU)  
+**Last Updated:** March 2026
+
+---
+
+## Overview
+
+This pipeline provides a reproducible, modular workflow for analyzing the evolutionary history of thiamine (Vitamin B1) biosynthesis genes and riboswitches across diverse organisms. It combines:
+
+- **HMMER searches** against UniProt protein databases
+- **RNA covariance model searches** (Infernal/cmsearch) for TPP riboswitch detection
+- **Phylogenetic sequence preparation** and formatting
+- **UniProt-based sequence annotation** for tree visualization
+
+This toolkit is designed for researchers investigating:
+- Thiamine biosynthesis pathway evolution
+- Riboswitch distribution and function
+- Comparative genomics of metabolic pathways
+- Building species-specific phylogenetic datasets
+
+---
+
+## Pipeline Scripts
+
+All scripts are located in the `scripts/` directory and should be executed in the following order:
+
+---
+
+### 1. **hmmer_query_to_fasta_multi_v3.py** (Step 1)
+Runs HMMER homology searches of a query HMM profile against multiple protein databases.
+
+**Input:**
+- Query HMM profile(s) (e.g., THIC.hmm, THI4.hmm)
+- Protein databases in FASTA format (UniProt or custom)
+
+**Output:**
+- Per-database tabular reports (tblout, domtblout)
+- Filtered FASTA file with sequences passing cutoff criteria
+- Run parameters for reproducibility
+
+**Key Features:**
+- Multi-database support (auto-detect or hard-coded list)
+- Configurable E-value thresholds and coverage filters
+- Domain and sequence-level filtering
+
+**Usage Example:**
+```bash
+python scripts/hmmer_query_to_fasta_multi_v3.py \
+  --hmm queries/THIC.hmm \
+  --db_dir Databases/uniprot/uniprot_fasta/All_DB \
+  --outdir results/01_hmmer \
+  --cpu 8 \
+  --e_seq 1e-10 \
+  --e_dom 1e-6 \
+  --min_query_cov 0.70
+```
+
+---
+
+### 2. **rename_uniprot.py** (Step 2 — Optional)
+Renames and annotates FASTA sequences with organism and taxonomic information retrieved from UniProt.
+
+**Input:**
+- FASTA file with UniProt accession numbers (output from Step 1)
+- UniProt XML metadata files
+
+**Output:**
+- Renamed FASTA file with standardized headers
+- TSV annotation table (organism, kingdom, group)
+
+**Taxonomic Groups Assigned:**
+- Archaea
+- Cyanobacteria
+- Bacteria
+- Plantae
+- Fungi
+- Metazoa
+
+**Output Header Format:**
+```
+>[GROUP]_[SPECIES_CODE]_[GENE_NAME]
+```
+
+**Usage Example:**
+```bash
+python scripts/rename_uniprot.py \
+  --input results/01_hmmer/THI1__allDB__filtered.faa \
+  --xml_dir Databases/uniprot/uniprot_sprot_*.xml \
+  --output results/02_renamed.fasta \
+  --genename THI1
+```
+
+**When to Skip:** If you don't need organism/taxonomic information in sequence headers, skip this step.
+
+---
+
+### 3. **fasta_to_phylip.py** (Step 3)
+Converts multiple sequence alignments (MSAs) from FASTA to PHYLIP-relaxed format for phylogenetic analysis.
+
+**Input:**
+- Multiple sequence alignment in FASTA format (from Step 2 or Step 1)
+
+**Output:**
+- PHYLIP-relaxed format alignment (.phy)
+- Optional conversion report
+
+**Why PHYLIP-relaxed?**
+- Preserves long sequence identifiers (classic PHYLIP truncates to 10 characters)
+- Compatible with modern phylogenetic software (PhyML, IQTree, RAxML)
+- Recommended for publication-quality phylogenetic analyses
+
+**Usage Example:**
+```bash
+python scripts/fasta_to_phylip.py \
+  --input results/03_aligned.fasta \
+  --output results/03_aligned.phy
+```
+
+---
+
+### 4. **run_riboswitch_detection.py** (Step 4)
+Detects TPP riboswitches (RF00059) in genomic or transcriptomic sequences using Infernal cmsearch.
+
+**Input:**
+- Query FASTA files (must include UTR regions)
+- RF00059.cm covariance model (from Rfam)
+
+**Output:**
+- Per-sample cmsearch results (tblout, full report)
+- Consolidated TSV with all hits
+- UTR context annotation (5'-UTR, 3'-UTR, or gene body)
+- Human-readable summary with validation metrics
+
+**Key Features:**
+- Structural RNA detection using covariance models
+- Automatic UTR region assessment
+- Optional validation mode (compare against known positives/negatives)
+- Computes sensitivity and specificity
+
+**Usage Example:**
+```bash
+python scripts/run_riboswitch_detection.py \
+  --seqdir results/01_hmmer/ \
+  --outdir results/04_cmsearch/ \
+  --cm cm_profiles/RF00059.cm \
+  --cpu 8 \
+  --cut_ga \
+  --upstream 1500
+```
+
+**With Validation:**
+```bash
+python scripts/run_riboswitch_detection.py \
+  --seqdir results/01_hmmer/ \
+  --outdir results/04_cmsearch/ \
+  --cm cm_profiles/RF00059.cm \
+  --positives Creinhardtii,Vcarteri,Ppatens \
+  --negatives Athaliana,Osativa,Zmays
+```
+
+---
+
+## Project Structure
+
+```
+TPP_evo_pipeline/
+├── README.md                                 # This file
+│
+├── scripts/
+│   ├── hmmer_query_to_fasta_multi_v3.py     # Step 1: HMMER search & extraction
+│   ├── rename_uniprot.py                     # Step 2 (Optional): UniProt annotation
+│   ├── fasta_to_phylip.py                    # Step 3: FASTA → PHYLIP conversion
+│   └── run_riboswitch_detection.py           # Step 4: TPP riboswitch detection
+│
+├── Databases/
+│   └── uniprot/
+│       ├── uniprot_fasta/All_DB/            # UniProt FASTA files (10 divisions)
+│       ├── uniprot_sprot_*.xml/             # UniProt XML metadata
+│       └── uniprot_sprot_taxonomic_divisions_release_note.txt
+│
+└── envs/
+    ├── evo_thiamine_env_linux.yml           # Linux/HPC conda environment
+    └── evo_thiamine_env_macOs.yml           # macOS conda environment
+```
+
+---
+
+## Installation
+
+### Requirements
+
+- **Python:** ≥ 3.9
+- **HMMER:** ≥ 3.4
+- **Infernal:** ≥ 1.1.4
+- **Biopython, Pandas** (for sequence processing)
+- **RF00059.cm** from Rfam (pressed with cmpress)
+
+### Option 1: Conda (Recommended)
+
+```bash
+# Create environment from file
+conda env create -f envs/evo_thiamine_env_linux.yml
+
+# Activate environment
+conda activate evo_thiamine_env
+```
+
+**Included Packages:**
+- biopython=1.85
+- hmmer=3.4
+- infernal=1.1.5
+- iqtree=3.0.1
+- mafft=7.526
+- cd-hit=4.8.1
+- and dependencies
+
+### Option 2: Manual Installation
+
+```bash
+# Install bioinformatics tools
+conda install -c bioconda hmmer infernal iqtree mafft cd-hit biopython pandas
+
+# Or on Linux/HPC:
+apt-get install hmmer infernal
+```
+
+### Option 3: Docker (Future)
+
+A Dockerfile may be available for reproducible containerized execution. Check for `Dockerfile` in the repository.
+
+---
+
+## Quick Start Workflow
+
+### Step 1: Run HMMER Search
+```bash
+python scripts/hmmer_query_to_fasta_multi_v3.py \
+  --hmm queries/THI1.hmm \
+  --db_dir Databases/uniprot/uniprot_fasta/All_DB \
+  --outdir results/01_hmmer
+```
+
+### Step 2: Annotate with UniProt Information (Optional)
+```bash
+python scripts/rename_uniprot.py \
+  --input results/01_hmmer/THI1__allDB__filtered.faa \
+  --xml_dir Databases/uniprot/uniprot_sprot_*.xml \
+  --output results/02_renamed.fasta \
+  --genename THI1
+```
+
+*Skip this step if you don't need organism/taxonomic information.*
+
+### Step 3: Align and Convert to PHYLIP Format
+```bash
+# Multiple sequence alignment (using MAFFT)
+mafft --auto results/02_renamed.fasta > results/03_aligned.fasta
+
+# Convert to PHYLIP format
+python scripts/fasta_to_phylip.py \
+  --input results/03_aligned.fasta \
+  --output results/03_aligned.phy
+```
+
+### Step 4: Build Phylogenetic Tree
+```bash
+# Using IQTree
+iqtree -s results/03_aligned.phy -m MFP -B 1000 -alrt 1000
+```
+
+### Step 5: Detect TPP Riboswitches (Optional)
+```bash
+python scripts/run_riboswitch_detection.py \
+  --seqdir results/01_hmmer/ \
+  --outdir results/04_cmsearch/ \
+  --cm cm_profiles/RF00059.cm \
+  --cpu 8 \
+  --cut_ga \
+  --upstream 1500
+```
+
+---
+
+## Troubleshooting
+
+### Issue: "cmsearch not found"
+**Solution:** Ensure Infernal is installed and your conda environment is activated:
+```bash
+conda activate evo_thiamine_env
+cmsearch -h
+```
+
+### Issue: "No FASTA files found"
+**Solution:** Check file extensions. Supported: `.fa`, `.faa`, `.fasta`, `.fa.gz`, `.fasta.gz`
+
+### Issue: "Zero hits in all samples"
+**Possible causes:**
+- Input sequences may not include UTR regions
+- Try `--cut_tc` for more permissive threshold
+- Confirm RF00059.cm was indexed: `ls -la cm_profiles/RF00059.cm.i1f`
+
+### Issue: "FASTA headers don't match target IDs"
+**Solution:** Ensure FASTA record IDs are the first token before whitespace (space or tab). Example:
+```fasta
+>P12345_valid_header
+MKVL...
+```
+NOT:
+```fasta
+>P12345|Protein Name|OS=Organism
+MKVL...
+```
+
+### Issue: Very few or no sequences extracted from HMMER
+**Solutions:**
+- Increase stringency: lower `--e_seq` / `--e_dom`
+- Relax coverage thresholds: decrease `--min_query_cov`
+- Check that query HMM is of high quality (has sufficient information content)
+
+---
+
+## Citation
+
+If you use this pipeline in your research, please cite:
+
+> de Toledo et al. (2026). Evolutionary reconstruction of thiamine biosynthesis pathway: an integrative bioinformatics workflow. *Methods in Enzymology*, [VOLUME]:[PAGES]. DOI: [DOI_PLACEHOLDER]
+
+---
+
+## Contact & Support
+
+**Maintainer:** Henrique M. Dias  
+**Email:** henrique.dias@sdstate.edu  
+**Affiliations:** South Dakota State University (SDSU), University of São Paulo (USP)
+
+For questions, issues, or suggestions, please open an issue on GitHub or contact the maintainer.
+
+
+---
+
+## Acknowledgments
+
+- Rfam database (covariance models)
+- UniProt consortium (protein sequences and metadata)
+- HMMER and Infernal developers
+- Biopython community
