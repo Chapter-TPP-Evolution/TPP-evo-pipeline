@@ -2,7 +2,7 @@
 
 > An integrative bioinformatics workflow for evolutionary reconstruction of the thiamine biosynthesis pathway
 
-**Authors:** Henrique M. Dias (South Dakota State University), and collaborators  
+**Authors:**  Naiara A. de Toledo (Universidade of São Paulo), Marie-Anne Van Sluys (Universidade of São Paulo) and Henrique M. Dias (South Dakota State University) 
 **Universities:** University of São Paulo (USP) and South Dakota State University (SDSU)  
 **Last Updated:** March 2026
 
