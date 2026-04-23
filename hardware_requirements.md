@@ -1,6 +1,6 @@
 # Hardware Requirements by Workflow Step
 
-**Table 2. Recommended hardware specifications for each workflow step.** Minimum requirements reflect the smallest configuration on which each step has been successfully executed. Recommended specifications are advised for routine use with typical dataset sizes. Steps are ordered according to their appearance in the text, and section numbers refer to the corresponding descriptions in the manuscript.
+**Table S1. Recommended hardware specifications for each workflow step.** Minimum requirements reflect the smallest configuration on which each step has been successfully executed. Recommended specifications are advised for routine use with typical dataset sizes. Steps are ordered according to their appearance in the text, and section numbers refer to the corresponding descriptions in the manuscript.
 
 | Step | Section | Minimum RAM | Recommended RAM | CPU Cores | Storage | Notes |
 |------|---------|------------|-----------------|-----------|---------|-------|

@@ -1,6 +1,6 @@
 # Software Tools and Environment
 
-**Table 3. Software tools, versions, and purposes used in this workflow.** All tools are freely available for academic use and can be installed via Conda (bioconda channel) unless otherwise indicated.
+**Table S2. Software tools, versions, and purposes used in this workflow.** All tools are freely available for academic use and can be installed via Conda (bioconda channel) unless otherwise indicated.
 
 | Tool | Version | Purpose | Conda Channel | Reference |
 |------|---------|---------|----------------|------------|
