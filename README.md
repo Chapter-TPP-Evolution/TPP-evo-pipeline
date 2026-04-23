@@ -26,8 +26,8 @@ This toolkit is designed for researchers investigating:
 ---
 ## Documentation
 
-- Hardware requirements: [`docs/hardware_requirements.md`](docs/hardware_requirements.md)  
-- Software and dependencies: [`docs/software_tools.md`](docs/software_tools.md)
+- Hardware requirements: [`hardware_requirements.md`](hardware_requirements.md)  
+- Software and dependencies: [`software_tools.md`](software_tools.md)
 
 ## Pipeline Scripts
 
