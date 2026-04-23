@@ -24,6 +24,10 @@ This toolkit is designed for researchers investigating:
 - Building species-specific phylogenetic datasets
 
 ---
+## Documentation
+
+- Hardware requirements: [`docs/hardware_requirements.md`](docs/hardware_requirements.md)  
+- Software and dependencies: [`docs/software_tools.md`](docs/software_tools.md)
 
 ## Pipeline Scripts
 
