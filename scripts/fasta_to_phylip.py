@@ -9,7 +9,8 @@ Citation
 --------
 If you use this script in your work, please cite:
 
-de Toledo et al. (2026). [TITLE OF THE PUBLICATION]. [JOURNAL/BOOK], [VOLUME]:[PAGES].
+e Toledo et al. (2026). Evolutionary reconstruction of thiamine biosynthesis
+pathway: an integrative bioinformatics workflow. Methods in Enzymology, [VOLUME].
 DOI: [DOI_PLACEHOLDER]
 
 ------------------

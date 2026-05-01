@@ -74,8 +74,8 @@ Requirements
 
 Recommended installation (Conda)
 --------------------------------
-  conda env create -f envs/thiamine_hmmer.yml
-  conda activate thiamine_hmmer
+  conda env create -f envs/evo_thiamine_env_linux.yml
+  conda activate evo_thiamine_env
 
 Usage
 -----
@@ -172,6 +172,7 @@ Henrique M. Dias, henrique.dias@sdstate.edu
 
 import argparse
 import subprocess
+from tqdm import tqdm
 from pathlib import Path
 from datetime import datetime, timezone
 import gzip
@@ -456,10 +457,10 @@ def main():
         # Run hmmsearch for each HMM against each database, then apply domain-centric filtering.
     domains_all = []
 
-    for hmm_path, hmm_id in zip(hmm_paths, hmm_ids):
-        for db_id, db_fasta in db_entries:
+    for hmm_path, hmm_id in tqdm(list(zip(hmm_paths, hmm_ids)), desc="Running HMMs"):
+        for db_id, db_fasta in tqdm(db_entries, desc=f"DBs for {hmm_id}", leave=False):
             out_prefix = outdir / f"{prefix}__{hmm_id}__{db_id}"
-
+            
             _, domtbl, _, _ = run_hmmsearch(
                 hmm=hmm_path,
                 db_fasta=db_fasta,

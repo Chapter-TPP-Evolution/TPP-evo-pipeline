@@ -69,8 +69,11 @@ Requirements
 
 Recommended installation (Conda)
 ---------------------------------
-  conda env create -f envs/thiamine_workflow.yml
-  conda activate thiamine_workflow
+  # Create environment from file
+conda env create -f envs/evo_thiamine_env_linux.yml
+
+# Activate environment
+conda activate evo_thiamine_env
 
 Usage
 -----
