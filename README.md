@@ -339,8 +339,8 @@ If you use this pipeline in your research, please cite:
 
 ## Contact & Support
 
-**Maintainer:** Henrique M. Dias  
-**Email:** henrique.dias@sdstate.edu  
+**Maintainer:** Henrique M. Dias and Naiara A. de Toledo  
+**Email:** henrique.dias@sdstate.edu, naitoledo@usp.br  
 **Affiliations:** South Dakota State University (SDSU), University of São Paulo (USP)
 
 For questions, issues, or suggestions, please open an issue on GitHub or contact the maintainer.
