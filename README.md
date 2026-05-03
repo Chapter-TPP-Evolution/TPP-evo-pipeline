@@ -234,12 +234,6 @@ conda install -c bioconda hmmer infernal iqtree mafft cd-hit biopython pandas
 apt-get install hmmer infernal
 ```
 
-### Option 3: Docker (Future)
-
-A Dockerfile may be available for reproducible containerized execution. Check for `Dockerfile` in the repository.
-
----
-
 ## Quick Start Workflow
 
 ### Step 1: Run HMMER Search
@@ -293,41 +287,7 @@ python scripts/run_riboswitch_detection.py \
 
 ## Troubleshooting
 
-### Issue: "cmsearch not found"
-**Solution:** Ensure Infernal is installed and your conda environment is activated:
-```bash
-conda activate evo_thiamine_env
-cmsearch -h
-```
-
-### Issue: "No FASTA files found"
-**Solution:** Check file extensions. Supported: `.fa`, `.faa`, `.fasta`, `.fa.gz`, `.fasta.gz`
-
-### Issue: "Zero hits in all samples"
-**Possible causes:**
-- Input sequences may not include UTR regions
-- Try `--cut_tc` for more permissive threshold
-- Confirm RF00059.cm was indexed: `ls -la cm_profiles/RF00059.cm.i1f`
-
-### Issue: "FASTA headers don't match target IDs"
-**Solution:** Ensure FASTA record IDs are the first token before whitespace (space or tab). Example:
-```fasta
->P12345_valid_header
-MKVL...
-```
-NOT:
-```fasta
->P12345|Protein Name|OS=Organism
-MKVL...
-```
-
-### Issue: Very few or no sequences extracted from HMMER
-**Solutions:**
-- Increase stringency: lower `--e_seq` / `--e_dom`
-- Relax coverage thresholds: decrease `--min_query_cov`
-- Check that query HMM is of high quality (has sufficient information content)
-
----
+Common challenges encountered during the execution of the pipeline, as well as practical troubleshooting guidelines, are provided in documentation area [`troubleshooting_optimization.md`](troubleshooting_optimization.md). This documentation is continuously updated to incorporate methodological refinements, expanded use cases, and user-driven feedback. Users are encouraged to report issues, suggest improvements, or contribute directly to the repository. Contributions that improve clarity, reproducibility, or extend the workflow to new datasets and organisms are especially welcome.
 
 ## Citation
 
