@@ -6,7 +6,7 @@ Users can download the datasets locally using these links or adapt them into aut
 
 ---
 
-## 🧬 Fungi
+## Fungi
 
 | Genus | Accession number | UniProt link |
 |------|------------------|--------------|
@@ -23,7 +23,7 @@ Users can download the datasets locally using these links or adapt them into aut
 
 ---
 
-## 🧫 Bacteria
+## Bacteria
 
 | Genus | Accession number | UniProt link |
 |------|------------------|--------------|
@@ -40,7 +40,7 @@ Users can download the datasets locally using these links or adapt them into aut
 
 ---
 
-## 🧬 Metazoa
+## Metazoa
 
 | Genus | Accession number | UniProt link |
 |------|------------------|--------------|
@@ -57,7 +57,7 @@ Users can download the datasets locally using these links or adapt them into aut
 
 ---
 
-## 🧪 Archaea
+## Archaea
 
 | Genus | Accession number | UniProt link |
 |------|------------------|--------------|
@@ -74,7 +74,7 @@ Users can download the datasets locally using these links or adapt them into aut
 
 ---
 
-## 🌿 Plants and Algae
+## Plants and Algae
 
 | Genus | Accession number | UniProt link |
 |------|------------------|--------------|
@@ -89,7 +89,7 @@ Users can download the datasets locally using these links or adapt them into aut
 | Amborella | UP000017836 | https://www.uniprot.org/proteomes/UP000017836 |
 | Glycine | UP000008827 | https://www.uniprot.org/proteomes/UP000008827 |
 
-## ⬇️ Download Options from UniProt
+## Download Options from UniProt
 
 Each proteome listed above can be downloaded directly from its UniProt proteome page. In addition, UniProt provides different sequence datasets that can be used depending on the desired level of curation and coverage:
 
@@ -108,11 +108,11 @@ Each proteome listed above can be downloaded directly from its UniProt proteome 
 
 Users can choose the appropriate dataset depending on their analysis goals (e.g., parameter tuning vs large-scale homolog retrieval).
 
-📖 See UniProt download documentation:  
+See UniProt download documentation:  
 https://www.uniprot.org/help/downloads
 ---
 
-## 🔁 Reproducibility Notes
+## Reproducibility Notes
 
 - All datasets were retrieved from UniProt Reference Proteomes
 - Users are encouraged to:
