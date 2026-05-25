@@ -57,7 +57,7 @@ Runs HMMER homology searches of a query HMM profile against multiple protein dat
 ```bash
 python scripts/hmmer_query_to_fasta_multi_v3.py \
   --hmm queries/THIC.hmm \
-  --db_dir Databases/uniprot/uniprot_fasta/All_DB \
+  --db_dir Databases/uniprot_fasta \
   --outdir results/01_hmmer \
   --cpu 8 \
   --e_seq 1e-10 \
@@ -72,7 +72,7 @@ Renames and annotates FASTA sequences with organism and taxonomic information re
 
 **Input:**
 - FASTA file with UniProt accession numbers (output from Step 1)
-- UniProt XML metadata files
+- UniProt XML metadata files (optional; required only if you want automated taxonomic classification)
 
 **Output:**
 - Renamed FASTA file with standardized headers
@@ -80,10 +80,9 @@ Renames and annotates FASTA sequences with organism and taxonomic information re
 
 **Taxonomic Groups Assigned:**
 - Archaea
-- Cyanobacteria
 - Bacteria
-- Plantae
 - Fungi
+- Plants and Algae
 - Metazoa
 
 **Output Header Format:**
@@ -95,10 +94,13 @@ Renames and annotates FASTA sequences with organism and taxonomic information re
 ```bash
 python scripts/rename_uniprot.py \
   --input results/01_hmmer/THI1__allDB__filtered.faa \
-  --xml_dir Databases/uniprot/uniprot_sprot_*.xml \
   --output results/02_renamed.fasta \
-  --genename THI1
+  --gene THI1 \
+  --tsv results/02_annotations.tsv
 ```
+
+**Optional Parameters:**
+- `--metadata_tsv`: TSV file with additional metadata (columns: FASTA_ID, Species_Name)
 
 **When to Skip:** If you don't need organism/taxonomic information in sequence headers, skip this step.
 
@@ -124,6 +126,19 @@ Converts multiple sequence alignments (MSAs) from FASTA to PHYLIP-relaxed format
 python scripts/fasta_to_phylip.py \
   --input results/03_aligned.fasta \
   --output results/03_aligned.phy
+```
+
+**Optional Parameters:**
+- `--report`: Generate a text conversion report with sequence count and alignment length
+- `--sanitize_ids`: Replace whitespace in sequence IDs with underscores
+
+**Advanced Usage with Report:**
+```bash
+python scripts/fasta_to_phylip.py \
+  --input results/03_aligned.fasta \
+  --output results/03_aligned.phy \
+  --report results/03_conversion_report.txt \
+  --sanitize_ids
 ```
 
 ---
@@ -158,6 +173,10 @@ python scripts/run_riboswitch_detection.py \
   --upstream 1500
 ```
 
+**Threshold Options (mutually exclusive):**
+- `--cut_ga`: Use Rfam gathering threshold (default; recommended, more stringent)
+- `--cut_tc`: Use Rfam trusted cutoff (more permissive)
+
 **With Validation:**
 ```bash
 python scripts/run_riboswitch_detection.py \
@@ -183,10 +202,13 @@ TPP_evo_pipeline/
 │   └── run_riboswitch_detection.py           # Step 4: TPP riboswitch detection
 │
 ├── Databases/
-│   └── uniprot/
-│       ├── uniprot_fasta/All_DB/            # UniProt FASTA files (10 divisions)
-│       ├── uniprot_sprot_*.xml/             # UniProt XML metadata
-│       └── uniprot_sprot_taxonomic_divisions_release_note.txt
+│   ├── Reference Proteomes Used in This Study.md  # Reference proteome documentation
+│   └── uniprot_fasta/                              # Downloaded UniProt FASTA files (organized by taxonomy)
+│       ├── uniprot_bacteria.fasta
+│       ├── uniprot_archaea.fasta
+│       ├── uniprot_fungi.fasta
+│       ├── uniprot_plants_and_algae.fasta
+│       └── uniprot_metazoa.fasta
 │
 └── envs/
     ├── evo_thiamine_env_linux.yml           # Linux/HPC conda environment
@@ -240,13 +262,88 @@ A Dockerfile may be available for reproducible containerized execution. Check fo
 
 ---
 
+## Setting up Databases
+
+### Organizing UniProt Reference Proteomes
+
+Before running the pipeline, you need to download and organize protein sequence databases into the `Databases/uniprot_fasta/` directory.
+
+**Step 1: Identify Your Target Proteomes**
+
+Refer to [Databases/Reference Proteomes Used in This Study.md](Databases/Reference%20Proteomes%20Used%20in%20This%20Study.md) for a curated list of UniProt proteome accession numbers organized by taxonomic group (Bacteria, Fungi, Plants and Algae, Metazoa, Archaea).
+
+**Step 2: Download FASTA Files**
+
+For each proteome, download the FASTA format file from UniProt. There are several options:
+
+**Option A: Manual Download (Web Interface)**
+
+1. Go to the proteome's UniProt page (e.g., https://www.uniprot.org/proteomes/UP000001429)
+2. Click **Download** → Select **Format: FASTA** → Download
+3. Save to `Databases/uniprot_fasta/`
+
+**Option B: Command Line (Automated)**
+
+```bash
+# Example: Download Candida albicans proteome
+wget -O Databases/uniprot_fasta/uniprot_fungi.fasta \
+  'https://rest.uniprot.org/uniprotkb/stream?query=proteome:UP000001429&format=fasta'
+
+# For multiple proteomes, adapt the proteome ID (e.g., UP000001429 for Candida)
+```
+
+Consult [UniProt REST API documentation](https://www.uniprot.org/help/api) for advanced queries.
+
+**Step 3: Organize Files by Taxonomic Group**
+
+Organize downloaded FASTA files into logically grouped files. Recommended naming:
+
+```
+Databases/uniprot_fasta/
+├── uniprot_bacteria.fasta           # All bacterial proteomes
+├── uniprot_archaea.fasta            # All archaeal proteomes
+├── uniprot_fungi.fasta              # All fungal proteomes
+├── uniprot_plants_and_algae.fasta   # All plant and algae proteomes
+└── uniprot_metazoa.fasta            # All animal proteomes
+```
+
+To combine multiple FASTA files:
+
+```bash
+# Concatenate multiple proteome downloads into one file
+cat proteome_1.fasta proteome_2.fasta > Databases/uniprot_fasta/uniprot_bacteria.fasta
+```
+
+**Step 4: (Optional) Enrich Databases with Additional Sources**
+
+You are not limited to UniProt! The pipeline supports any FASTA format database:
+
+- **Custom proteomes** from your own research
+- **Alternative databases**: NCBI RefSeq, IMG/VR, or other repositories
+- **Merged datasets**: Combine UniProt with other sources for comprehensive coverage
+
+Simply place your FASTA files in `Databases/uniprot_fasta/` and adjust the `--db_dir` parameter accordingly.
+
+**Example: Mix UniProt and Custom Data**
+
+```bash
+Databases/uniprot_fasta/
+├── uniprot_bacteria.fasta       # From UniProt
+├── custom_thermophiles.fasta    # Your own data
+└── refseq_archaea.fasta         # From NCBI RefSeq
+```
+
+The HMMER search will process all files in the directory automatically.
+
+---
+
 ## Quick Start Workflow
 
 ### Step 1: Run HMMER Search
 ```bash
 python scripts/hmmer_query_to_fasta_multi_v3.py \
   --hmm queries/THI1.hmm \
-  --db_dir Databases/uniprot/uniprot_fasta/All_DB \
+  --db_dir Databases/uniprot_fasta \
   --outdir results/01_hmmer
 ```
 
@@ -254,9 +351,9 @@ python scripts/hmmer_query_to_fasta_multi_v3.py \
 ```bash
 python scripts/rename_uniprot.py \
   --input results/01_hmmer/THI1__allDB__filtered.faa \
-  --xml_dir Databases/uniprot/uniprot_sprot_*.xml \
   --output results/02_renamed.fasta \
-  --genename THI1
+  --gene THI1 \
+  --tsv results/02_annotations.tsv
 ```
 
 *Skip this step if you don't need organism/taxonomic information.*
@@ -333,7 +430,7 @@ MKVL...
 
 If you use this pipeline in your research, please cite:
 
-> de Toledo et al. (2026). Evolutionary reconstruction of thiamine biosynthesis pathway: an integrative bioinformatics workflow. *Methods in Enzymology*, [VOLUME]:[PAGES]. DOI: [DOI_PLACEHOLDER]
+> Toledo et al. (2026). Evolutionary reconstruction of thiamine biosynthesis pathway: an integrative bioinformatics workflow. *Methods in Enzymology*, Chapter 2, Volume 735:258. DOI: [DOI_PLACEHOLDER]
 
 ---
 

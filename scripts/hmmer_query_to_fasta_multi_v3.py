@@ -9,8 +9,8 @@ Citation
 --------
 If you use this script in your work, please cite:
 
-de Toledo et al. (2026). Evolutionary reconstruction of thiamine biosynthesis
-pathway: an integrative bioinformatics workflow. Methods in Enzymology, [VOLUME]:[PAGES].
+Toledo et al. (2026). Evolutionary reconstruction of thiamine biosynthesis
+pathway: an integrative bioinformatics workflow. Methods in Enzymology, Chapter 2, Volume 735:258.
 DOI: [DOI_PLACEHOLDER]
 
 ------------------
@@ -80,25 +80,25 @@ Recommended installation (Conda)
 Usage
 -----
 Recommended (auto-detect databases in a directory):
-  python workflow/scripts/hmmer_query_to_fasta.py \\
-    --hmm queries/hmms/THI1.hmm \\
-    --db_dir data/raw/databases/uniprot \\
-    --outdir results/hmmer
+  python scripts/hmmer_query_to_fasta_multi_v3.py \
+    --hmm queries/THI1.hmm \
+    --db_dir Databases/uniprot_fasta \
+    --outdir results/01_hmmer
 
 Alternative (use hard-coded DATABASES list below):
-  python workflow/scripts/hmmer_query_to_fasta.py \\
-    --hmm queries/hmms/THI1.hmm
+  python scripts/hmmer_query_to_fasta_multi_v3.py \
+    --hmm queries/THI1.hmm
 
 Stricter example:
-  python workflow/scripts/hmmer_query_to_fasta.py \\
-    --hmm queries/hmms/THI1.hmm \\
-    --db_dir data/raw/databases/uniprot \\
-    --cpu 12 \\
-    --e_seq 1e-10 \\
-    --e_dom 1e-6 \\
-    --min_query_cov 0.70 \\
-    --min_target_cov 0.50 \\
-    --outdir results/hmmer
+  python scripts/hmmer_query_to_fasta_multi_v3.py \
+    --hmm queries/THI1.hmm \
+    --db_dir Databases/uniprot_fasta \
+    --cpu 12 \
+    --e_seq 1e-10 \
+    --e_dom 1e-6 \
+    --min_query_cov 0.70 \
+    --min_target_cov 0.50 \
+    --outdir results/01_hmmer
 
 Parameter definitions
 ---------------------
@@ -189,16 +189,11 @@ from Bio import SeqIO
 # Used only if --db_dir is NOT provided.
 DATABASES = [
     # (db_id, path_to_fasta)
-    ("uniprot_sprot_archaea",       "data/raw/databases/uniprot_sprot_archaea.fasta"),
-    ("uniprot_sprot_bacteria",      "data/raw/databases/uniprot_sprot_bacteria.fasta"),
-    ("uniprot_sprot_fungi",         "data/raw/databases/uniprot_sprot_fungi.fasta"),
-    ("uniprot_sprot_human",         "data/raw/databases/uniprot_sprot_human.fasta"),
-    ("uniprot_sprot_invertebrates", "data/raw/databases/uniprot_sprot_invertebrates.fasta"),
-    ("uniprot_sprot_mammals",       "data/raw/databases/uniprot_sprot_mammals.fasta"),
-    ("uniprot_sprot_plants",        "data/raw/databases/uniprot_sprot_plants.fasta"),
-    ("uniprot_sprot_rodents",       "data/raw/databases/uniprot_sprot_rodents.fasta"),
-    ("uniprot_sprot_vertebrates",   "data/raw/databases/uniprot_sprot_vertebrates.fasta"),
-    ("uniprot_sprot_viruses",       "data/raw/databases/uniprot_sprot_viruses.fasta"),
+    ("uniprot_archaea",           "Databases/uniprot_fasta/uniprot_archaea.fasta"),
+    ("uniprot_bacteria",          "Databases/uniprot_fasta/uniprot_bacteria.fasta"),
+    ("uniprot_fungi",             "Databases/uniprot_fasta/uniprot_fungi.fasta"),
+    ("uniprot_plants_and_algae",  "Databases/uniprot_fasta/uniprot_plants_and_algae.fasta"),
+    ("uniprot_metazoa",           "Databases/uniprot_fasta/uniprot_metazoa.fasta"),
 ]
 
 

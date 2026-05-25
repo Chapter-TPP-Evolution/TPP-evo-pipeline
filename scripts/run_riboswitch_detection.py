@@ -9,8 +9,8 @@ Citation
 --------
 If you use this script in your work, please cite:
 
-de Toledo et al. (2026). Evolutionary reconstruction of thiamine biosynthesis
-pathway: an integrative bioinformatics workflow. Methods in Enzymology, [VOLUME].
+Toledo et al. (2026). Evolutionary reconstruction of thiamine biosynthesis
+pathway: an integrative bioinformatics workflow. Methods in Enzymology, Chapter 2, Volume 735:258.
 DOI: [DOI_PLACEHOLDER]
 
 ------------------
